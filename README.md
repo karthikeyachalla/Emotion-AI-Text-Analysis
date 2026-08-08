@@ -2,6 +2,7 @@
 
 **Domain:** Applied NLP · Production MLOps  
 **Model:** Fine-Tuned DistilRoBERTa (Hugging Face `j-hartmann/emotion-english-distilroberta-base`)  
+**Training Platform:** Kaggle GPU (T4, FP16 Mixed Precision)  
 **Author:** Karthikeya Challa | B.Tech Data Science & AI, Woxsen University
 
 ---
