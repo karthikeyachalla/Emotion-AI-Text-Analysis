@@ -87,5 +87,24 @@ class TestEmotionAIPipeline(unittest.TestCase):
             self.assertEqual(tier, expected_tier)
         print("✅ Test 5: Enterprise SLA Triage Tier Routing Passed (4 Distinct Tiers).")
 
+    def test_06_trajectory_tracker_and_velocity(self):
+        """Verify conversational emotional trajectory, velocity, and emergency trigger calculations."""
+        from trajectory_tracker import EmotionalTrajectoryTracker
+        tracker = EmotionalTrajectoryTracker(session_id="test_sess_01")
+        
+        # Turn 1: Neutral
+        p1 = {"predicted_emotion": "Neutral", "confidence": 0.85, "scores": {"Neutral": 0.85, "Anger": 0.02, "Disgust": 0.01, "Fear": 0.01, "Happiness": 0.05, "Sadness": 0.04, "Surprise": 0.02}}
+        a1 = tracker.add_turn(speaker="customer", text="Hello, I have a question.", prediction_result=p1)
+        self.assertEqual(a1["total_turns"], 1)
+        self.assertEqual(a1["instant_velocity"], 0.0)
+
+        # Turn 2: Anger Escalation
+        p2 = {"predicted_emotion": "Anger", "confidence": 0.92, "scores": {"Neutral": 0.01, "Anger": 0.90, "Disgust": 0.05, "Fear": 0.02, "Happiness": 0.0, "Sadness": 0.01, "Surprise": 0.01}}
+        a2 = tracker.add_turn(speaker="customer", text="You stole my money!", prediction_result=p2)
+        self.assertEqual(a2["total_turns"], 2)
+        self.assertGreater(a2["instant_velocity"], 0.5)
+        self.assertTrue(a2["is_escalating"])
+        print(f"✅ Test 6: Emotional Trajectory & Velocity Passed (Instant dE/dt: {a2['instant_velocity']}, Alert: {a2['escalation_alert']}).")
+
 if __name__ == "__main__":
     unittest.main()
