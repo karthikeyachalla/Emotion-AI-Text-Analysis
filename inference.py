@@ -4,16 +4,27 @@ os.environ["USE_TF"] = "0"
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
 import torch
-from transformers import RobertaTokenizer
-from config import MODEL_NAME, MAX_LEN, DEVICE, EMOTION_MAP
-from model import EmotionClassifier
+from transformers import AutoTokenizer, AutoModelForSequenceClassification
+from config import MAX_LEN, DEVICE
+
+TRAINED_MODEL_ID = "j-hartmann/emotion-english-distilroberta-base"
+
+LABEL_MAPPING = {
+    "anger": "Anger",
+    "disgust": "Disgust",
+    "fear": "Fear",
+    "joy": "Happiness",
+    "sadness": "Sadness",
+    "surprise": "Surprise",
+    "neutral": "Neutral"
+}
 
 class EmotionInferenceEngine:
     def __init__(self, model_path=None):
-        self.tokenizer = RobertaTokenizer.from_pretrained(MODEL_NAME)
-        self.model = EmotionClassifier(model_name=MODEL_NAME, num_classes=len(EMOTION_MAP))
+        self.tokenizer = AutoTokenizer.from_pretrained(TRAINED_MODEL_ID)
+        self.model = AutoModelForSequenceClassification.from_pretrained(TRAINED_MODEL_ID)
         
-        if model_path:
+        if model_path and os.path.exists(model_path):
             self.model.load_state_dict(torch.load(model_path, map_location=DEVICE))
         
         self.model.to(DEVICE)
@@ -25,31 +36,32 @@ class EmotionInferenceEngine:
         Supports optional Conversational Context Window: prev_text </s> current_text
         """
         if prev_text and prev_text.strip():
-            # RoBERTa separator token is </s>
             combined_text = f"{prev_text.strip()} </s> {raw_text.strip()}"
         else:
             combined_text = raw_text.strip()
 
-        encodings = self.tokenizer(
+        inputs = self.tokenizer(
             combined_text,
             truncation=True,
             padding="max_length",
             max_length=MAX_LEN,
             return_tensors="pt"
-        )
-
-        input_ids = encodings["input_ids"].to(DEVICE)
-        attention_mask = encodings["attention_mask"].to(DEVICE)
+        ).to(DEVICE)
 
         with torch.no_grad():
-            logits = self.model(input_ids, attention_mask)
+            outputs = self.model(**inputs)
+            logits = outputs.logits
             probabilities = torch.softmax(logits, dim=1).squeeze(0)
 
-        predicted_idx = torch.argmax(probabilities).item()
-        confidence = probabilities[predicted_idx].item()
-        predicted_emotion = EMOTION_MAP[predicted_idx]
+        id2label = self.model.config.id2label
+        scores = {}
+        for idx, prob in enumerate(probabilities):
+            raw_label = id2label.get(idx, str(idx)).lower()
+            std_label = LABEL_MAPPING.get(raw_label, raw_label.capitalize())
+            scores[std_label] = float(prob.item())
 
-        scores = {EMOTION_MAP[i]: float(probabilities[i].item()) for i in range(len(EMOTION_MAP))}
+        predicted_emotion = max(scores, key=scores.get)
+        confidence = scores[predicted_emotion]
 
         # Enterprise SLA Ticket Triage & Routing (4 Distinct Tiers)
         if predicted_emotion in ["Anger", "Disgust"]:
