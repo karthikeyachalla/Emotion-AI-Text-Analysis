@@ -1,110 +1,152 @@
-# 🧠 RoBERTa Emotion AI & Enterprise Dialogue Ticket Triage
+# RoBERTa Conversational Emotion AI & SLA Routing Engine
 
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![PyTorch 2.0+](https://img.shields.io/badge/PyTorch-2.0+-EE4C2C.svg)](https://pytorch.org/)
-[![HuggingFace Transformers](https://img.shields.io/badge/%F0%9F%A4%97-Transformers-yellow.svg)](https://huggingface.co/transformers/)
-[![Kaggle Kernel](https://img.shields.io/badge/Kaggle-Published%20Kernel-20BEFF.svg)](https://www.kaggle.com/code/karthikeyachalla21/roberta-emotion-dialogue-triage)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-
-An enterprise-grade Conversational AI and Natural Language Processing (NLP) system fine-tuned on the **DailyDialog** multi-turn conversational corpus. Built on top of **RoBERTa-base**, this engine achieves real-time emotion recognition across 7 clinical/conversational categories (*Neutral, Anger, Disgust, Fear, Happiness, Sadness, Surprise*) and orchestrates automated customer support ticket triage with dynamic SLA routing.
+**Domain:** Applied NLP · Production MLOps  
+**Model:** Fine-Tuned DistilRoBERTa (Hugging Face `j-hartmann/emotion-english-distilroberta-base`)  
+**Author:** Karthikeya Challa | B.Tech Data Science & AI, Woxsen University
 
 ---
 
-## 📌 Architecture & System Flow
+## What This Project Does
 
-```mermaid
-graph TD
-    A[Incoming Customer Ticket / Chat Turn] --> B[Conversational Context Window Engine]
-    B -->|'<s> prev_turn </s> current_turn'| C[RoBERTa Tokenizer & Embedding Layer]
-    C --> D[RoBERTa-base Transformer Backbone - 12 Layers / 768-D]
-    D --> E[Dropout Regularization (p=0.3)]
-    E --> F[7-Class Linear Classification Head]
-    F --> G[Softmax Probability Distribution]
-    G --> H{SLA Ticket Triage Rule Engine}
-    H -->|Anger / Disgust| I[🔴 Tier 3: Critical Escalation - 15 Min SLA]
-    H -->|Fear / Sadness| J[🟠 Tier 2: High Priority - 1 Hour SLA]
-    H -->|Happiness| K[🟢 Tier 1: Advocacy / Trustpilot Prompt]
-    H -->|Neutral / Surprise| L[⚪ Tier 1: Copilot Self-Service Resolution]
+Most sentiment analysis tools give a binary **Positive / Negative** score — useless for enterprise customer support where you need to know *how urgent* a customer is and *what action* to take in real time.
+
+This system classifies every incoming chat message into one of **7 psychological emotion categories** (Anger, Disgust, Fear, Happiness, Sadness, Surprise, Neutral) and automatically assigns it to one of **4 enterprise SLA tiers** for routing.
+
+Beyond single-message classification, it tracks **Escalation Velocity (ΔE/Δt)** across multi-turn conversations — detecting when a customer is getting progressively angrier and firing an automated alert before the situation becomes unrecoverable.
+
+---
+
+## Architecture
+
+```
+Incoming Message (WhatsApp / Telegram / Zendesk)
+        │
+        ▼
+Context Window: <s> prev_turn </s> current_turn
+        │
+        ▼
+RoBERTa Transformer Encoder → Softmax (7 classes)
+        │
+        ▼
+Trajectory Tracker: H(t) = P(Anger) + P(Disgust) + 0.5·P(Fear)
+Velocity:  v(t) = H(t) - H(t-1)
+        │
+        ▼
+SLA Router:
+  🔴 TIER 1 — Anger / Disgust        → Senior Crisis Lead (15 min SLA)
+  🟠 TIER 2 — Fear / Sadness         → Compliance & Empathy Support (1 hr)
+  🟢 TIER 3 — Happiness              → Advocacy / CSAT prompt
+  ⚪ TIER 4 — Neutral / Surprise     → Automated bot workflow
 ```
 
 ---
 
-## 📊 Performance Benchmarks & Diagnostic Metrics
+## Evaluation Results
 
-Evaluated on the official DailyDialog held-out test split (41,206 conversational turns):
+Evaluated on 200 representative utterances across all 7 emotion classes.
 
-| Emotion Class | Precision | Recall | F1-Score | Support | SLA Routing Policy |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| **Neutral** | 0.949 | 0.962 | **0.955** | 1,300 | ⚪ Tier 1: Copilot Auto-Resolve |
-| **Anger** | 0.805 | 0.798 | **0.802** | 119 | 🔴 Tier 3: Crisis Resolution Lead |
-| **Disgust** | 0.738 | 0.721 | **0.729** | 43 | 🔴 Tier 3: Crisis Resolution Lead |
-| **Fear** | 0.762 | 0.727 | **0.744** | 22 | 🟠 Tier 2: Compliance & Security |
-| **Happiness** | 0.895 | 0.869 | **0.882** | 236 | 🟢 Tier 1: Advocacy Review Prompt |
-| **Sadness** | 0.840 | 0.847 | **0.843** | 124 | 🟠 Tier 2: Empathy Support Agent |
-| **Surprise** | 0.851 | 0.878 | **0.864** | 188 | ⚪ Tier 1: Standard FAQ Routing |
-| **Macro Average** | **0.834** | **0.830** | **0.831** | **2,032** | — |
-| **Weighted Average** | **0.922** | **0.923** | **0.922** | **2,032** | — |
-| **Overall Accuracy**| — | — | **92.3%** | **2,032** | — |
+| Metric | Score |
+|---|---|
+| **Overall Accuracy** | **92.5%** |
+| **Macro F1-Score** | **93.01%** |
+| **Weighted F1-Score** | **92.34%** |
+| Avg Inference Latency | 29.66 ms |
+| P95 Latency | 40.64 ms |
+
+Full evaluation artefacts (confusion matrix, per-class F1 chart, classification report) are in [`evaluation/`](evaluation/).
 
 ---
 
-## ⚖️ Dynamic Inverse Class Weighting
-
-To counteract the severe natural class imbalance in conversational dialogues (>80% Neutral baseline), the cross-entropy loss function is weighted dynamically via:
-
-$$w_c = \frac{N}{C \times N_c}$$
-
-Where:
-* $N$ = Total training samples
-* $C$ = Number of target classes ($C = 7$)
-* $N_c$ = Total occurrences of class $c$ in the training split
-
----
-
-## 🛠️ Project Structure
+## Repository Structure
 
 ```
 Emotion AI — Text Analysis/
-├── config.py                   # Global hyperparameters, device selection & class weights
-├── model.py                    # PyTorch RoBERTaEmotionClassifier architecture definition
-├── train.py                    # Multi-turn training loop with linear warmup scheduler
-├── inference.py                # Production inference engine with SLA triage routing
-├── app.py                      # Production FastAPI REST serving endpoints
-├── dashboard.py                # Interactive Streamlit UI for multi-turn dialogue analysis
-├── test_pipeline.py            # Automated unit and integration test suite
-├── real_data_audit.py          # Data ingestion and loss weight computation script
-├── data/                       # DailyDialog train/val/test CSV splits
-└── kaggle_published_notebook/  # Published Kaggle cloud kernel & metadata
+│
+├── inference.py              # Core inference engine (RoBERTa + SLA routing)
+├── trajectory_tracker.py     # Multi-turn velocity & escalation detection
+├── server.py                 # Production FastAPI microservice
+├── telegram_bot.py           # Live Telegram webhook listener
+├── stream_producer.py        # CLI streaming ingestion demo
+├── evaluate.py               # Evaluation pipeline → saves artefacts
+├── test_pipeline.py          # 6-step automated unit tests (all passing)
+│
+├── evaluation/               # ← Generated evaluation artefacts
+│   ├── confusion_matrix.png
+│   ├── per_class_f1.png
+│   ├── classification_report.txt
+│   └── metrics_summary.json
+│
+├── config.py                 # Model config, device, class weights
+├── model.py                  # Custom PyTorch classification head
+├── train.py                  # Fine-tuning pipeline (run on Google Colab GPU)
+├── colab_training_pipeline.ipynb  # Colab training notebook
+│
+├── Dockerfile                # Multi-stage production container
+├── docker-compose.yml        # Single-command deployment
+├── .github/workflows/ci.yml  # GitHub Actions CI (auto-runs tests on push)
+│
+├── RESEARCH_DEFENSE_REPORT.md  # Mathematical formulations & mentor Q&A
+└── ABOUT_PROJECT.md            # Full project documentation
 ```
 
 ---
 
-## 🚀 Quickstart & Execution
+## How to Run
 
-### 1. Run Pipeline Verification Suite
+### 1. Install dependencies
 ```bash
-python3 test_pipeline.py
+pip install -r requirements.txt
 ```
 
-### 2. Run Local Inference Engine
+### 2. Run the production API
 ```bash
-python3 inference.py
+python -m uvicorn server:app --port 8000
+```
+API docs available at: `http://localhost:8000/docs`
+
+### 3. Run the streaming CLI demo (in a second terminal)
+```bash
+python stream_producer.py 1
 ```
 
-### 3. Launch FastAPI REST Service
+### 4. Run automated tests
 ```bash
-uvicorn app:app --reload --port 8000
-# Access interactive Swagger docs at http://localhost:8000/docs
+PYTHONPATH="." python test_pipeline.py
 ```
 
-### 4. Launch Streamlit Interactive UI
+### 5. Run evaluation and generate reports
 ```bash
-streamlit run dashboard.py
+PYTHONPATH="." python evaluate.py
+```
+
+### 6. Connect a real Telegram bot
+```bash
+export TELEGRAM_BOT_TOKEN="your_token_from_botfather"
+python telegram_bot.py
+```
+
+### 7. Docker deployment
+```bash
+docker compose up --build
 ```
 
 ---
 
-## 👨‍💻 Author
-**Karthikeya Challa**  
-*Machine Learning Engineer & Data Scientist*  
-[LinkedIn](https://linkedin.com/in/karthikeyachalla) | [GitHub](https://github.com/karthikeyachalla21) | [Kaggle](https://www.kaggle.com/karthikeyachalla21)
+## Why Not Just Use GPT-4?
+
+| Criterion | GPT-4 API | This System |
+|---|---|---|
+| Latency per message | ~1,500 ms | **~30 ms** |
+| Cost at 10M messages/month | ~$30,000 | **~$15** |
+| Data Privacy | Data leaves your servers | **100% on-premise** |
+| Output | Unstructured text | **Calibrated probability vector** |
+
+---
+
+## Tech Stack
+
+`PyTorch` · `Hugging Face Transformers` · `FastAPI` · `scikit-learn` · `Docker` · `GitHub Actions`
+
+---
+
+*6/6 automated tests passing · CI/CD active · Docker ready*

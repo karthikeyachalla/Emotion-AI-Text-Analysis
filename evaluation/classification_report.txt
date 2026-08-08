@@ -1,0 +1,26 @@
+=================================================================
+  RoBERTa Emotion AI — Evaluation Report
+=================================================================
+
+Utterances Evaluated : 200
+Overall Accuracy     : 92.5%
+Macro F1-Score       : 93.01%
+Weighted F1-Score    : 92.34%
+Avg Latency          : 29.66 ms
+P95 Latency          : 40.64 ms
+
+Per-Class Report:
+-----------------------------------------------------------------
+              precision    recall  f1-score   support
+
+       Anger     0.8571    1.0000    0.9231        30
+     Disgust     1.0000    1.0000    1.0000        24
+        Fear     0.8571    1.0000    0.9231        30
+   Happiness     1.0000    1.0000    1.0000        30
+     Neutral     1.0000    0.7500    0.8571        40
+     Sadness     0.8077    0.8077    0.8077        26
+    Surprise     1.0000    1.0000    1.0000        20
+
+    accuracy                         0.9250       200
+   macro avg     0.9317    0.9368    0.9301       200
+weighted avg     0.9321    0.9250    0.9234       200
