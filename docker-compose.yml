@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  emotion-ai-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: roberta-emotion-ai
+    ports:
+      - "8000:8000"
+    environment:
+      - TRANSFORMERS_NO_TF=1
+      - USE_TF=0
+      - TOKENIZERS_PARALLELISM=false
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/healthz"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
