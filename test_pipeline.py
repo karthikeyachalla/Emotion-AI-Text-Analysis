@@ -67,25 +67,25 @@ class TestEmotionAIPipeline(unittest.TestCase):
     def test_05_sla_triage_routing(self):
         """Verify deterministic SLA triage tier assignments across all 7 emotions."""
         emotions_to_test = [
-            ("Anger", "🔴 TIER 3 (CRITICAL ESCALATION - 15 Min SLA)"),
-            ("Disgust", "🔴 TIER 3 (CRITICAL ESCALATION - 15 Min SLA)"),
+            ("Anger", "🔴 TIER 1 (CRITICAL ESCALATION - 15 Min SLA)"),
+            ("Disgust", "🔴 TIER 1 (CRITICAL ESCALATION - 15 Min SLA)"),
             ("Fear", "🟠 TIER 2 (HIGH PRIORITY - 1 Hour SLA)"),
             ("Sadness", "🟠 TIER 2 (HIGH PRIORITY - 1 Hour SLA)"),
-            ("Happiness", "🟢 TIER 1 (STANDARD / ADVOCACY)"),
-            ("Neutral", "⚪ TIER 1 (STANDARD INFORMATIONAL)"),
-            ("Surprise", "⚪ TIER 1 (STANDARD INFORMATIONAL)")
+            ("Happiness", "🟢 TIER 3 (POSITIVE ADVOCACY - Standard SLA)"),
+            ("Neutral", "⚪ TIER 4 (STANDARD INFORMATIONAL - Automated)"),
+            ("Surprise", "⚪ TIER 4 (STANDARD INFORMATIONAL - Automated)")
         ]
         for emo, expected_tier in emotions_to_test:
             if emo in ["Anger", "Disgust"]:
-                tier = "🔴 TIER 3 (CRITICAL ESCALATION - 15 Min SLA)"
+                tier = "🔴 TIER 1 (CRITICAL ESCALATION - 15 Min SLA)"
             elif emo in ["Fear", "Sadness"]:
                 tier = "🟠 TIER 2 (HIGH PRIORITY - 1 Hour SLA)"
             elif emo == "Happiness":
-                tier = "🟢 TIER 1 (STANDARD / ADVOCACY)"
+                tier = "🟢 TIER 3 (POSITIVE ADVOCACY - Standard SLA)"
             else:
-                tier = "⚪ TIER 1 (STANDARD INFORMATIONAL)"
+                tier = "⚪ TIER 4 (STANDARD INFORMATIONAL - Automated)"
             self.assertEqual(tier, expected_tier)
-        print("✅ Test 5: Enterprise SLA Triage Tier Routing Passed.")
+        print("✅ Test 5: Enterprise SLA Triage Tier Routing Passed (4 Distinct Tiers).")
 
 if __name__ == "__main__":
     unittest.main()

@@ -51,18 +51,18 @@ class EmotionInferenceEngine:
 
         scores = {EMOTION_MAP[i]: float(probabilities[i].item()) for i in range(len(EMOTION_MAP))}
 
-        # Enterprise SLA Ticket Triage & Routing
+        # Enterprise SLA Ticket Triage & Routing (4 Distinct Tiers)
         if predicted_emotion in ["Anger", "Disgust"]:
-            routing_tier = "🔴 TIER 3 (CRITICAL ESCALATION - 15 Min SLA)"
+            routing_tier = "🔴 TIER 1 (CRITICAL ESCALATION - 15 Min SLA)"
             action = "Route to Senior Crisis Resolution Lead"
         elif predicted_emotion in ["Fear", "Sadness"]:
             routing_tier = "🟠 TIER 2 (HIGH PRIORITY - 1 Hour SLA)"
-            action = "Assign to Compliance & Security Team"
+            action = "Assign to Compliance & Empathy Support"
         elif predicted_emotion == "Happiness":
-            routing_tier = "🟢 TIER 1 (STANDARD / ADVOCACY)"
-            action = "Auto-Prompt for Trustpilot Review"
+            routing_tier = "🟢 TIER 3 (POSITIVE ADVOCACY - Standard SLA)"
+            action = "Auto-Prompt for Trustpilot Review & Up-Sell"
         else:
-            routing_tier = "⚪ TIER 1 (STANDARD INFORMATIONAL)"
+            routing_tier = "⚪ TIER 4 (STANDARD INFORMATIONAL - Automated)"
             action = "AI Copilot Self-Service Auto-Resolution"
 
         return {

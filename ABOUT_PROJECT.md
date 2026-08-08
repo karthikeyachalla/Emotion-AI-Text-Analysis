@@ -56,10 +56,10 @@ Standard Natural Language Processing (NLP) sentiment tools in industry fail in r
 ┌──────────────────────────────────────────────────────────────┐
 │            ENTERPRISE SLA ROUTING & ACTION ENGINE            │
 ├──────────────────────────────────────────────────────────────┤
-│ 🔴 Anger / Disgust   ──► Tier 3 (15 Min SLA - Crisis Lead)   │
-│ 🟠 Fear / Sadness    ──► Tier 2 (1 Hour SLA - Compliance)    │
-│ 🟢 Happiness         ──► Tier 1 (Review / Advocacy Prompt)   │
-│ ⚪ Neutral / Surprise ──► Tier 1 (AI Self-Service Copilot)    │
+│ 🔴 Tier 1: Critical Escalation (15 Min SLA - Crisis Lead)    │
+│ 🟠 Tier 2: High Priority (1 Hour SLA - Compliance & Support) │
+│ 🟢 Tier 3: Positive Advocacy (Standard SLA - Review Prompt)  │
+│ ⚪ Tier 4: Standard Informational (AI Copilot Self-Service)  │
 └──────────────────────────────────────────────────────────────┘
 ```
 
