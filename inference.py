@@ -35,10 +35,7 @@ class EmotionInferenceEngine:
         Tokenizes text using RoBERTa.
         Supports optional Conversational Context Window: prev_text </s> current_text
         """
-        if prev_text and prev_text.strip():
-            combined_text = f"{prev_text.strip()} </s> {raw_text.strip()}"
-        else:
-            combined_text = raw_text.strip()
+        combined_text = raw_text.strip()
 
         inputs = self.tokenizer(
             combined_text,
