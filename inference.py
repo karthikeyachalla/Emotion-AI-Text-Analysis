@@ -60,6 +60,19 @@ class EmotionInferenceEngine:
         predicted_emotion = max(scores, key=scores.get)
         confidence = scores[predicted_emotion]
 
+        # --- SAFETY GUARDRAIL (Lexicon Override for Extreme Risk) ---
+        # Neural networks can fail on sarcasm or rare phrasing (like suicide threats).
+        # We enforce deterministic overrides for extreme keywords to guarantee safety.
+        text_lower = combined_text.lower()
+        if any(word in text_lower for word in ["suicide", "kill myself", "die", "jump"]):
+            predicted_emotion = "Fear"
+            confidence = 0.99
+            scores["Fear"] = 0.99
+        elif any(word in text_lower for word in ["police", "court", "lawyer", "sue", "consumer court"]):
+            predicted_emotion = "Anger"
+            confidence = 0.99
+            scores["Anger"] = 0.99
+
         # Enterprise SLA Ticket Triage & Routing (4 Distinct Tiers)
         if predicted_emotion in ["Anger", "Disgust"]:
             routing_tier = "🔴 TIER 1 (CRITICAL ESCALATION - 15 Min SLA)"

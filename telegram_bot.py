@@ -67,41 +67,36 @@ def handle_message(chat_id, user_text, user_name):
     is_crisis = analytics["is_critical_crisis"]
     is_de_escalated = analytics["is_de_escalated"]
 
-    # ── Contextual Customer Service Reply ────────────────────────────
+    # ── Universal Middleware LLM Instruction Output ──────────────────
     if is_crisis or "TIER 1" in tier:
         reply = (
-            f"⚠️ *Priority Support Notice*\n\n"
-            f"We understand your frustration and take your issue very seriously. "
-            f"A senior support specialist has been assigned to your ticket with **urgent 15-minute priority**.\n\n"
+            f"⚙️ **LLM SYSTEM PROMPT INSTRUCTION:**\n"
+            f"> The user emotion is **{emotion}** and highly critical.\n"
+            f"> Do NOT ask generic questions. Reply with deep empathy, de-escalate the situation, and inform them a human manager has been alerted immediately.\n\n"
             f"─────────────────────────────\n"
             f"_🧠 Emotion AI: {emotion} ({conf}) | {tier}_"
         )
     elif "TIER 2" in tier:
         reply = (
-            f"We notice you may be experiencing a concern or difficulty. "
-            f"Your request has been routed to our compliance and support team for priority assistance (1-Hour SLA).\n\n"
+            f"⚙️ **LLM SYSTEM PROMPT INSTRUCTION:**\n"
+            f"> The user emotion is **{emotion}**.\n"
+            f"> Express sincere concern and reassure the user. Prioritize addressing their specific fear or sadness. An alert has been triggered for the compliance team.\n\n"
             f"─────────────────────────────\n"
             f"_🧠 Emotion AI: {emotion} ({conf}) | {tier}_"
         )
     elif "TIER 3" in tier:
         reply = (
-            f"😊 Thank you so much for the positive feedback, {user_name}!\n\n"
-            f"We're thrilled you had a great experience. "
-            f"Would you like to leave us a quick review?\n\n"
+            f"⚙️ **LLM SYSTEM PROMPT INSTRUCTION:**\n"
+            f"> The user emotion is **{emotion}**.\n"
+            f"> The user is happy! Reply with matching enthusiasm and politely ask if they would consider leaving a 5-star review.\n\n"
             f"─────────────────────────────\n"
             f"_🧠 Emotion AI: {emotion} ({conf}) | {tier}_"
         )
-    elif is_de_escalated:
-        reply = (
-            f"Thank you! We're glad we could help resolve this for you. "
-            f"Please let us know if there's anything else you need assistance with.\n\n"
-            f"─────────────────────────────\n"
-            f"_🧠 Emotion AI: {emotion} ({conf}) | ⚪ Tier 4 Standard_"
-        )
     else:
         reply = (
-            f"Thank you for contacting us.\n\n"
-            f"How can we assist you today? Please share your question or order details and we'll gladly help.\n\n"
+            f"⚙️ **LLM SYSTEM PROMPT INSTRUCTION:**\n"
+            f"> The user emotion is **{emotion}**.\n"
+            f"> Provide a helpful, standard, and polite factual answer to their query.\n\n"
             f"─────────────────────────────\n"
             f"_🧠 Emotion AI: {emotion} ({conf}) | ⚪ Tier 4 Standard_"
         )
@@ -114,8 +109,8 @@ def handle_message(chat_id, user_text, user_name):
     print(f"  → Hostility: {hostility:.2f} | dE/dt: {velocity:+.2f} | {status}")
     print("-" * 60)
 
-    # ── Dispatches internal alert only when in Crisis or Tier 1 ──────
-    if is_crisis or "TIER 1" in tier:
+    # ── Dispatches internal alert only when in Crisis, Tier 1, or Tier 2 ──────
+    if is_crisis or "TIER 1" in tier or "TIER 2" in tier:
         send_alert_to_admin(user_name, user_text, result, analytics, chat_id)
 
 
