@@ -61,10 +61,10 @@ class EmotionInferenceEngine:
         confidence = scores[predicted_emotion]
 
         # Enterprise SLA Ticket Triage & Routing (4 Distinct Tiers)
-        if predicted_emotion in ["Anger", "Disgust"]:
+        if predicted_emotion in ["Anger", "Fear"]:
             routing_tier = "🔴 TIER 1 (CRITICAL ESCALATION - 15 Min SLA)"
             action = "Route to Senior Crisis Resolution Lead"
-        elif predicted_emotion in ["Fear", "Sadness"]:
+        elif predicted_emotion in ["Disgust", "Sadness"]:
             routing_tier = "🟠 TIER 2 (HIGH PRIORITY - 1 Hour SLA)"
             action = "Assign to Compliance & Empathy Support"
         elif predicted_emotion == "Happiness":
